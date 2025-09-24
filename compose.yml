@@ -1,0 +1,57 @@
+version: "3.1"
+services:
+  sql-server:
+    image: mcr.microsoft.com/mssql/server:2022-preview-ubuntu-22.04
+    container_name: sql-server
+    ports:
+      - "1433:1433"
+    volumes:
+      - combine-data:/var/opt/mssql/data
+    networks:
+      - combine-network
+    user: root
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=Anhquy20
+  mail:
+    image: maildev/maildev
+    ports:
+      - "1080:1080"
+      - "1025:1025"
+    networks:
+      - combine-network
+  redis-server:
+    image: redis:latest
+    container_name: redis-server
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - combine-network
+    restart: always
+  elasticsearch-server:
+    container_name: elasticsearch-server
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+    ports:
+      - "9200:9200"
+    networks:
+      - combine-network
+#    volumes:
+#      - elasticsearch-data:/usr/share/elasticsearch/data
+    environment:
+      - discovery.type=single-node
+  kibana:
+    container_name: kibana
+    image: docker.elastic.co/kibana/kibana:8.15.0
+    networks:
+      - combine-network
+    ports:
+      - "5601:5601"
+volumes:
+  combine-data:
+  redis-data:
+  elasticsearch-data:
+networks:
+  combine-network:
+
